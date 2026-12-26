@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hair Growth Timeline: when will you reach your goal length?</title>
+<meta name="description" content="Free hair growth timeline demo. Enter your length, goal and trims to see an estimated date and your length at 3, 6 and 12 months.">
+<style>
+:root{--ink:#2b1d18;--soft:#6f5a51;--paper:#fbf6f1;--card:#fff;--line:#e4d6cb;--copper:#a8431f;--tint:#f6e4d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main,footer{max-width:760px;margin:0 auto;padding:0 20px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3rem);margin:48px 0 12px;font-weight:600}
+h2{font-size:1.5rem;margin:44px 0 10px}
+.lead{color:var(--soft);max-width:56ch;margin:0 0 28px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.units{display:flex;gap:20px;border:0;padding:0;margin:0 0 18px}
+.units legend{float:left;margin-right:4px;font-weight:600}
+.units label{font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.grid label{display:block;font-weight:600;font-size:.95rem}
+.grid input{display:block;width:100%;margin-top:6px;padding:11px 12px;font:inherit;color:inherit;background:#fff;border:1px solid #a58d80;border-radius:8px}
+input:focus-visible,a:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+input[type=radio]{accent-color:var(--copper)}
+#result{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+#answer{font:600 1.6rem/1.3 Georgia,serif;margin:0 0 4px}
+#detail{color:var(--soft);margin:0 0 20px}
+.row{display:grid;grid-template-columns:92px 1fr 74px;gap:12px;align-items:center;margin:9px 0;font-size:.95rem}
+.track{height:12px;background:var(--tint);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--copper);border-radius:6px;transition:width .3s}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+a{color:var(--copper)}
+footer{color:var(--soft);font-size:.92rem;padding-top:28px;padding-bottom:48px}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>When will your hair reach your goal length?</h1>
+<p class="lead">Enter where you are, where you want to be, and how often you trim. The timeline updates as you type.</p>
+
+<form class="tool" onsubmit="return false">
+  <fieldset class="units"><legend>Units</legend>
+    <label><input type="radio" name="unit" value="in" checked> Inches</label>
+    <label><input type="radio" name="unit" value="cm"> Centimetres</label>
+  </fieldset>
+  <div class="grid">
+    <label>Current length (<span class="u">in</span>)<input id="cur" type="number" inputmode="decimal" min="0" step="any" value="8"></label>
+    <label>Goal length (<span class="u">in</span>)<input id="goal" type="number" inputmode="decimal" min="0" step="any" value="14"></label>
+    <label>Growth per month (<span class="u">in</span>)<input id="rate" type="number" inputmode="decimal" min="0" step="any" value="0.5"></label>
+    <label>Cut off per trim (<span class="u">in</span>)<input id="trim" type="number" inputmode="decimal" min="0" step="any" value="0.5"></label>
+    <label>Months between trims<input id="gap" type="number" inputmode="decimal" min="0" step="any" value="3"></label>
+  </div>
+  <div id="result">
+    <div aria-live="polite"><p id="answer"></p><p id="detail"></p></div>
+    <div id="bars"></div>
+  </div>
+</form>
+
+<h2>How it works</h2>
+<p>The tool takes your monthly growth, subtracts the average amount you trim each month, and divides the length you still need by what is left. With half an inch of growth a month and a half-inch trim every three months, you keep about a third of an inch a month, so six more inches takes about 18 months.</p>
+
+<h2>Get a better estimate</h2>
+<p>Half an inch a month is only an average. To find your own rate, measure one section from root to tip, measure the same section again after three months without a trim, and divide the difference by three.</p>
+<p>Breakage hides growth in the same way trims do. If your measured rate looks low, your ends may be snapping while your roots grow normally.</p>
+<p>The <a href="https://nexigrowth.com/hair-growth-calculator/">full hair growth calculator on NexiGrowth</a> also works in days and can show your length after a set time.</p>
+</main>
+<footer>A free planning demo by NexiGrowth. Results are estimates, not medical advice. Nothing you enter leaves your browser.</footer>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var ids=["cur","goal","rate","trim","gap"], unit="in";
+  function fmt(n){return (Math.round(n*10)/10)+" "+unit}
+  function draw(){
+    var v={},bad=false;
+    ids.forEach(function(k){v[k]=$(k).value===""?NaN:Number($(k).value);if(!isFinite(v[k])||v[k]<0)bad=true});
+    $("bars").textContent="";
+    if(bad){$("answer").textContent="Fill in every box to see your timeline.";$("detail").textContent="Use 0 for trims if you don't trim.";return}
+    if(v.trim>0&&v.gap===0){$("answer").textContent="How often do you trim?";$("detail").textContent="Enter the months between trims, or set the trim amount to 0.";return}
+    var net=v.rate-(v.trim>0?v.trim/v.gap:0);
+    if(v.goal<=v.cur){$("answer").textContent="You're already there.";$("detail").textContent="Enter a goal longer than your current length."}
+    else if(net<=1e-9){$("answer").textContent="Your trims cancel out your growth.";$("detail").textContent="Trim less, or leave more time between trims, to gain length."}
+    else{
+      var m=(v.goal-v.cur)/net, days=Math.round(m*30.4375), d=new Date();
+      d.setDate(d.getDate()+days);
+      if(m>1200||isNaN(d)){$("answer").textContent="That would take over 100 years.";$("detail").textContent="Check your growth and trim numbers."}
+      else{
+        var r=Math.round(m*10)/10;
+        $("answer").textContent="Around "+d.toLocaleDateString("en",{month:"long",year:"numeric"});
+        $("detail").textContent="About "+r+(r===1?" month":" months")+" ("+days+" days) to go from "+fmt(v.cur)+" to "+fmt(v.goal)+".";
+      }
+    }
+    var pts=[["Now",v.cur],["3 months",v.cur+net*3],["6 months",v.cur+net*6],["12 months",v.cur+net*12],["Goal",v.goal]];
+    var max=Math.max.apply(null,pts.map(function(p){return p[1]}).concat(0.001));
+    pts.forEach(function(p){
+      var len=Math.max(0,p[1]),row=document.createElement("div");row.className="row";
+      var a=document.createElement("span"),t=document.createElement("div"),f=document.createElement("div"),n=document.createElement("span");
+      a.textContent=p[0];t.className="track";f.className="fill";f.style.width=(len/max*100)+"%";n.className="num";n.textContent=fmt(len);
+      t.appendChild(f);row.appendChild(a);row.appendChild(t);row.appendChild(n);$("bars").appendChild(row);
+    });
+  }
+  ids.forEach(function(k){$(k).addEventListener("input",draw)});
+  document.querySelectorAll("[name=unit]").forEach(function(r){r.addEventListener("change",function(){
+    if(r.value===unit)return;
+    var f=r.value==="cm"?2.54:1/2.54;unit=r.value;
+    ["cur","goal","rate","trim"].forEach(function(k){if($(k).value!=="")$(k).value=Math.round(Number($(k).value)*f*100)/100});
+    document.querySelectorAll(".u").forEach(function(s){s.textContent=unit});
+    draw();
+  })});
+  draw();
+})();
+</script>
+</body>
+</html>
